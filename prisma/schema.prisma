@@ -1,0 +1,164 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ScanStatus {
+  queued
+  running
+  done
+  error
+}
+
+enum ProspectStatus {
+  new
+  contacted
+  follow_up
+  won
+  lost
+}
+
+model Scan {
+  id            String      @id @default(cuid())
+  createdAt     DateTime    @default(now())
+  locationQuery String?
+  lat           Float
+  lng           Float
+  radiusM       Int
+  keyword       String?
+  typesJson     Json?
+  status        ScanStatus  @default(queued)
+  progressJson  Json?
+  preFilterJson Json?
+  filteredOutJson Json?
+  error         String?
+
+  leadScores LeadScore[]
+}
+
+model Business {
+  id               String   @id @default(cuid())
+  provider         String   @default("google")
+  placeId          String   @unique
+  name             String
+  lat              Float
+  lng              Float
+  typesJson        Json?
+  addressText      String?
+  rating           Float?
+  userRatingsTotal Int?
+  businessStatus   String?
+  rawJson          Json?
+  distanceM        Int?
+  primaryType      String?
+  nicheTier        String?
+  nicheMultiplier  Float?
+  isLowPriority    Boolean  @default(false)
+
+  websiteAudits WebsiteAudit[]
+  contacts      Contacts?
+  leadScores    LeadScore[]
+  prospect      Prospect?
+}
+
+model WebsiteAudit {
+  id              String   @id @default(cuid())
+  businessId      String
+  checkedAt       DateTime @default(now())
+  reachable       Boolean
+  finalUrl        String?
+  https           Boolean?
+  hasViewportMeta Boolean?
+  pageBytes       Int?
+  ttfbMs          Int?
+  slowFlag        Boolean?
+  qualityScore    Int?
+  qualityIssues   Json?
+  notesJson       Json?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model Contacts {
+  id           String  @id @default(cuid())
+  businessId   String  @unique
+  websiteUrl   String?
+  phone        String?
+  email        String?
+  instagramUrl String?
+  facebookUrl  String?
+  sourcesJson  Json?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model LeadScore {
+  id                 String  @id @default(cuid())
+  scanId             String
+  businessId         String
+  score              Int
+  multiplier         Float
+  breakdownJson      Json
+  pitchAngle         String?
+  pitchBulletsJson   Json?
+  contactMethod      String?
+  confidenceScore    Int     @default(0)
+  outreachReadiness  Int     @default(0)
+  outreachMessage    String?
+  outreachSubject    String?
+  outreachChannel    String?
+  outreachSegment    String?
+
+  scan     Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([scanId, businessId])
+}
+
+model Prospect {
+  id              String         @id @default(cuid())
+  businessId      String         @unique
+  status          ProspectStatus @default(new)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  lastContactedAt DateTime?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model GeocodeCache {
+  id               String   @id @default(cuid())
+  query            String   @unique
+  lat              Float
+  lng              Float
+  formattedAddress String
+  expiresAt        DateTime
+
+  @@index([expiresAt])
+}
+
+model PlacesSearchCache {
+  id           String   @id @default(cuid())
+  keyHash      String   @unique
+  responseJson Json
+  expiresAt    DateTime
+
+  @@index([expiresAt])
+}
+
+model PlaceDetailsCache {
+  id           String   @id @default(cuid())
+  placeId      String   @unique
+  responseJson Json
+  expiresAt    DateTime
+
+  @@index([expiresAt])
+}

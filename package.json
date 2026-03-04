@@ -1,0 +1,33 @@
+{
+  "name": "leadforge-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library next dev --webpack",
+    "build": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library next build",
+    "start": "cross-env PRISMA_CLIENT_ENGINE_TYPE=library next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "dotenv": "^17.2.4",
+    "next": "16.1.4",
+    "p-limit": "^7.2.0",
+    "prisma": "^5.22.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "server-only": "^0.0.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.4",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
