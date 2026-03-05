@@ -296,7 +296,7 @@ export function ScanResults({ scanId }: { scanId: string }) {
       }
     }
 
-    return "All categories";
+    return "All ICP categories";
   };
   const isProcessing = scan.status === "running" || scan.status === "queued";
   const progress = scan.progressJson as { total: number; processed: number } | null;

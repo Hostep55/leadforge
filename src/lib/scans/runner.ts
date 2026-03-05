@@ -19,6 +19,25 @@ import { generateOutreachMessage } from "@/lib/outreach/generateOutreachMessage"
 const CONCURRENCY_DETAILS = 5;
 const CONCURRENCY_WEBSITES = 3;
 
+// When no keyword is specified the Google Places nearbysearch returns only
+// ~10-20 "prominent" generic places. These default keywords cover all ICP tiers
+// and are searched in parallel; duplicates are removed by place_id.
+const DEFAULT_ICP_NICHES = [
+  // S_PLUS
+  "hair salon",
+  "barber",
+  "spa nail salon",
+  // S
+  "dentist clinic",
+  "physiotherapy chiropractor",
+  // A
+  "gym yoga fitness",
+  // B
+  "tattoo bakery florist",
+  // C
+  "plumber electrician locksmith",
+];
+
 type ScanSearchConfig = {
   includedTypes?: string[];
   neighborhoods: string[];
@@ -63,8 +82,10 @@ function parseScanSearchConfig(scan: {
     if (scan.keyword) {
       niches = [scan.keyword];
     } else {
-      // Empty niche means "all categories"
-      niches = [""];
+      // No keyword: run one search per ICP tier keyword so the Places API
+      // returns real business results instead of ~10 generic "prominent" places.
+      // Results are deduplicated by place_id before processing.
+      niches = DEFAULT_ICP_NICHES;
     }
   }
 
